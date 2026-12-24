@@ -398,6 +398,112 @@
   })();
 
   /* ------------------------------------------------------------------ *
+   * The dachshund: wanders, sniffs, leaves paw prints, barks when petted
+   * ------------------------------------------------------------------ */
+  (function dachshund() {
+    var dog = document.querySelector('.xm-dog');
+    var ground = document.querySelector('.xm-dogyard');
+    if (!dog || !ground) return;
+    var bubble = dog.querySelector('.xm-dog__bubble');
+    var BARKS = ['Woof!', 'Arf! ♡', 'Merry Woofmas!', '*wag wag*', 'Bork!', 'Treat? 🦴'];
+    var SPEED = window.innerWidth < 640 ? 48 : 75; // px / second
+    var W = window.innerWidth;
+    var w = dog.offsetWidth;
+    var x = Math.max(4, W * 0.01); // start at the left edge, clear of the snowman
+    var target = x;
+    var state = 'idle';
+    var walked = 0, step = 0, idleTimer, barkTimer;
+
+    function place() { dog.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)'; }
+
+    function setState(s) {
+      state = s;
+      dog.classList.remove('is-walking', 'is-idle', 'is-sniff');
+      dog.classList.add('is-' + s);
+    }
+
+    function bark(text) {
+      bubble.textContent = text || pick(BARKS);
+      dog.classList.add('is-barking');
+      clearTimeout(barkTimer);
+      barkTimer = setTimeout(function () { dog.classList.remove('is-barking'); }, 1600);
+    }
+
+    function wander() {
+      W = window.innerWidth;
+      w = dog.offsetWidth;
+      var min = W * 0.01, max = Math.max(min, W * 0.99 - w);
+      // usually a short trot, sometimes all the way across
+      var t = Math.random() < 0.3 ? rand(min, max) : x + rand(-1, 1) * W * 0.3;
+      t = Math.max(min, Math.min(max, t));
+      if (Math.abs(t - x) < 80) t = Math.max(min, Math.min(max, x + (x < (min + max) / 2 ? 160 : -160)));
+      target = t;
+      dog.classList.toggle('is-left', target < x);
+      setState('walking');
+    }
+
+    function rest() {
+      setState(Math.random() < 0.4 ? 'sniff' : 'idle');
+      if (Math.random() < 0.25) bark();
+      idleTimer = setTimeout(wander, rand(1800, 4500));
+    }
+
+    function pawPrint() {
+      var left = dog.classList.contains('is-left');
+      var off = (step++ % 2 ? 0.3 : 0.7) * w;
+      var p = document.createElement('i');
+      p.className = 'xm-paw';
+      p.style.left = (x + (left ? w - off : off)).toFixed(1) + 'px';
+      p.addEventListener('animationend', function () { p.remove(); });
+      ground.appendChild(p);
+    }
+
+    var last = performance.now();
+    function frame(now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (state === 'walking') {
+        var dir = target > x ? 1 : -1;
+        var dx = Math.min(Math.abs(target - x), SPEED * dt);
+        x += dir * dx;
+        walked += dx;
+        if (walked > 22) { walked = 0; pawPrint(); }
+        if (Math.abs(target - x) < 0.5) { x = target; rest(); }
+        place();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    dog.addEventListener('click', function (e) {
+      e.stopPropagation();
+      dog.classList.remove('is-hop');
+      void dog.offsetWidth;
+      dog.classList.add('is-hop');
+      bark();
+      var r = dog.getBoundingClientRect();
+      var headX = dog.classList.contains('is-left') ? r.left + r.width * 0.2 : r.left + r.width * 0.8;
+      burst(headX, r.top + r.height * 0.3, 18, 0.7);
+      if (state === 'walking') { clearTimeout(idleTimer); rest(); }
+    });
+    dog.addEventListener('animationend', function (e) {
+      if (e.animationName === 'xm-dog-hop') dog.classList.remove('is-hop');
+    });
+
+    window.addEventListener('resize', function () {
+      W = window.innerWidth;
+      w = dog.offsetWidth;
+      x = Math.min(x, Math.max(0, W - w));
+      target = Math.min(target, Math.max(0, W - w));
+      place();
+    });
+
+    place();
+    if (reduceMotion) return;
+    idleTimer = setTimeout(wander, 1200);
+    requestAnimationFrame(frame);
+  })();
+
+  /* ------------------------------------------------------------------ *
    * "N sleeps until Christmas"
    * ------------------------------------------------------------------ */
   (function countdown() {
@@ -564,6 +670,7 @@
 
     btn.addEventListener('click', function () {
       if (playing) stop(); else play();
+      body.classList.toggle('xm-music-on', playing);
       btn.setAttribute('aria-pressed', String(playing));
       btn.setAttribute('aria-label', playing ? 'Pause music box' : 'Play music box');
       var r = btn.getBoundingClientRect();
