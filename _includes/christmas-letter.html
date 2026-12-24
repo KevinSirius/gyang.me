@@ -1,0 +1,180 @@
+{%- comment -%}
+  Christmas letter scene.
+  Rendered by _layouts/default.html when a page has the `christmas-letter` tag:
+
+      tags: [christmas-letter]
+
+  Optional front matter:
+      xmas_to:   who the envelope is addressed to   (default: "you")
+      xmas_from: who it is from                      (default: site.author.name)
+{%- endcomment -%}
+{%- assign xm_to = page.xmas_to | default: "you" -%}
+{%- assign xm_from = page.xmas_from | default: site.author.name -%}
+
+<!-- ✦ background scene ✦ -->
+<div class="xm-scene" aria-hidden="true">
+  <div class="xm-sky"></div>
+  <div class="xm-aurora"><i></i><i></i><i></i></div>
+  <div class="xm-stars"></div>
+  <div class="xm-shooting"></div>
+  <div class="xm-moon"></div>
+
+  <canvas class="xm-snow"></canvas>
+
+  <div class="xm-ground">
+    <svg class="xm-hills" viewBox="0 0 1440 260" preserveAspectRatio="none">
+      <path class="xm-hill xm-hill--far" d="M0 120 C 180 60 340 70 520 110 C 700 150 860 70 1040 80 C 1220 90 1330 130 1440 100 L1440 260 L0 260 Z"/>
+      <path class="xm-hill xm-hill--mid" d="M0 170 C 220 120 400 150 620 170 C 840 190 1000 130 1200 140 C 1320 146 1390 160 1440 150 L1440 260 L0 260 Z"/>
+      <path class="xm-hill xm-hill--near" d="M0 215 C 260 190 520 205 760 212 C 1000 219 1240 196 1440 205 L1440 260 L0 260 Z"/>
+    </svg>
+
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <symbol id="xm-tree" viewBox="0 0 100 150">
+          <rect x="44" y="128" width="12" height="20" rx="2" fill="#9b5b3c"/>
+          <path d="M50 8 L86 62 L66 60 L94 102 L72 100 L98 134 L2 134 L28 100 L6 102 L34 60 L14 62 Z" fill="#2f7d5b"/>
+          <path d="M50 8 L86 62 L66 60 L94 102 L72 100 L98 134 L50 134 Z" fill="#256b4c" opacity=".55"/>
+          <path d="M50 8 L70 38 Q60 34 50 40 Q40 34 30 38 Z" fill="#fff"/>
+          <path d="M34 60 Q50 54 66 60 L72 70 Q50 62 28 70 Z" fill="#fff" opacity=".95"/>
+          <path d="M28 100 Q50 92 72 100 L80 108 Q50 98 20 108 Z" fill="#fff" opacity=".95"/>
+          <circle class="xm-orn" cx="40" cy="80" r="4.2" fill="#ff5fa2"/>
+          <circle class="xm-orn" cx="62" cy="88" r="4.2" fill="#ffd166"/>
+          <circle class="xm-orn" cx="30" cy="118" r="4.2" fill="#7ee0b5"/>
+          <circle class="xm-orn" cx="58" cy="120" r="4.2" fill="#ff3b5c"/>
+          <circle class="xm-orn" cx="76" cy="116" r="4.2" fill="#c9a7ff"/>
+          <circle class="xm-orn" cx="52" cy="58" r="3.6" fill="#ff9ec7"/>
+          <path class="xm-tree-star" d="M50 -4 L54 5 L63 5 L56 11 L59 20 L50 14 L41 20 L44 11 L37 5 L46 5 Z" fill="#ffd166"/>
+        </symbol>
+        <symbol id="xm-pine" viewBox="0 0 60 110">
+          <rect x="26" y="94" width="8" height="14" fill="#9b5b3c"/>
+          <path d="M30 4 L52 44 L40 42 L58 96 L2 96 L20 42 L8 44 Z" fill="#3f9a6e"/>
+          <path d="M30 4 L40 22 Q30 18 20 22 Z M20 42 Q30 36 40 42 L46 50 Q30 42 14 50 Z" fill="#fff"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- left cluster: snowman + trees -->
+    <svg class="xm-cluster xm-cluster--left" viewBox="0 0 420 260" preserveAspectRatio="xMinYMax meet">
+      <ellipse cx="200" cy="246" rx="230" ry="26" fill="#fff6fa"/>
+      <use href="#xm-pine" x="6" y="126" width="64" height="118"/>
+      <use href="#xm-tree" x="54" y="70" width="120" height="180"/>
+      <!-- snowman -->
+      <g class="xm-snowman" transform="translate(250 112)">
+        <ellipse cx="0" cy="132" rx="62" ry="10" fill="#f4c6d9" opacity=".7"/>
+        <circle cx="0" cy="96" r="44" fill="#fff"/>
+        <circle cx="0" cy="96" r="44" fill="url(#xm-snowshade)"/>
+        <circle cx="0" cy="38" r="32" fill="#fff"/>
+        <circle cx="0" cy="38" r="32" fill="url(#xm-snowshade)"/>
+        <circle cx="0" cy="84" r="4" fill="#5c2340"/>
+        <circle cx="0" cy="100" r="4" fill="#5c2340"/>
+        <circle cx="0" cy="116" r="4" fill="#5c2340"/>
+        <!-- face -->
+        <ellipse class="xm-eye" cx="-11" cy="32" rx="3.6" ry="4.4" fill="#3a1528"/>
+        <ellipse class="xm-eye" cx="11" cy="32" rx="3.6" ry="4.4" fill="#3a1528"/>
+        <circle cx="-20" cy="44" r="6" fill="#ff9ec7" opacity=".7"/>
+        <circle cx="20" cy="44" r="6" fill="#ff9ec7" opacity=".7"/>
+        <path d="M-2 40 L22 44 L-2 46 Z" fill="#ff8c42"/>
+        <path d="M-8 50 Q0 56 8 50" stroke="#3a1528" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <!-- earmuffs -->
+        <path d="M-30 26 Q0 -16 30 26" stroke="#e64980" stroke-width="5" fill="none"/>
+        <circle cx="-31" cy="30" r="10" fill="#ff7eb3"/>
+        <circle cx="31" cy="30" r="10" fill="#ff7eb3"/>
+        <circle cx="-33" cy="27" r="3.5" fill="#fff" opacity=".6"/>
+        <circle cx="29" cy="27" r="3.5" fill="#fff" opacity=".6"/>
+        <!-- scarf -->
+        <path d="M-30 62 Q0 74 30 62 L30 72 Q0 84 -30 72 Z" fill="#ff5fa2"/>
+        <path class="xm-scarf-tail" d="M14 72 L26 108 L12 110 L4 76 Z" fill="#ff5fa2"/>
+        <path d="M-22 66 L-22 76 M-10 69 L-10 79 M2 70 L2 80 M14 69 L14 79" stroke="#fff" stroke-width="3" opacity=".8"/>
+        <!-- arms -->
+        <path class="xm-arm xm-arm--l" d="M-40 86 L-78 60 M-66 68 L-74 52" stroke="#7a4a30" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path class="xm-arm xm-arm--r" d="M40 86 L80 64 M68 70 L84 72" stroke="#7a4a30" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </g>
+      <defs>
+        <radialGradient id="xm-snowshade" cx=".35" cy=".3" r=".8">
+          <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#f3b5cf" stop-opacity=".75"/>
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <!-- right cluster: gingerbread cottage + trees -->
+    <svg class="xm-cluster xm-cluster--right" viewBox="0 0 420 260" preserveAspectRatio="xMaxYMax meet">
+      <ellipse cx="230" cy="246" rx="230" ry="26" fill="#fff6fa"/>
+      <!-- chimney smoke -->
+      <g class="xm-smoke">
+        <circle cx="236" cy="66" r="9"/><circle cx="236" cy="66" r="11"/><circle cx="236" cy="66" r="13"/>
+      </g>
+      <!-- cottage -->
+      <g transform="translate(110 70)">
+        <rect x="118" y="6" width="20" height="40" fill="#b5704a"/>
+        <rect x="114" y="0" width="28" height="10" rx="3" fill="#fff"/>
+        <rect x="10" y="80" width="160" height="96" rx="4" fill="#c98a5e"/>
+        <path d="M10 80 L170 80 L170 92 Q 160 100 150 92 Q 140 100 130 92 Q 120 100 110 92 Q 100 100 90 92 Q 80 100 70 92 Q 60 100 50 92 Q 40 100 30 92 Q 20 100 10 92 Z" fill="#fff"/>
+        <path d="M-8 86 L90 10 L188 86 Z" fill="#ff7eb3"/>
+        <path d="M-8 86 L90 10 L188 86" stroke="#fff" stroke-width="9" stroke-linejoin="round" fill="none"/>
+        <path d="M20 72 L90 18 L160 72" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
+        <circle cx="90" cy="52" r="14" fill="#ffe8a3" class="xm-window"/>
+        <path d="M90 38 V66 M76 52 H104" stroke="#c98a5e" stroke-width="3"/>
+        <rect x="26" y="108" width="36" height="32" rx="4" fill="#ffe8a3" class="xm-window"/>
+        <path d="M44 108 V140 M26 124 H62" stroke="#c98a5e" stroke-width="3"/>
+        <rect x="118" y="108" width="36" height="32" rx="4" fill="#ffe8a3" class="xm-window"/>
+        <path d="M136 108 V140 M118 124 H154" stroke="#c98a5e" stroke-width="3"/>
+        <path d="M74 176 V128 Q90 112 106 128 V176 Z" fill="#e64980"/>
+        <circle cx="100" cy="152" r="3" fill="#ffd166"/>
+        <!-- wreath -->
+        <circle cx="90" cy="134" r="8" fill="none" stroke="#3f9a6e" stroke-width="4"/>
+        <circle cx="90" cy="141" r="2.5" fill="#ff3b5c"/>
+        <!-- candy cane trim -->
+        <rect x="2" y="120" width="8" height="56" rx="4" fill="url(#xm-cane)"/>
+        <rect x="170" y="120" width="8" height="56" rx="4" fill="url(#xm-cane)"/>
+        <!-- gumdrops -->
+        <circle cx="24" cy="100" r="5" fill="#7ee0b5"/><circle cx="58" cy="100" r="5" fill="#ffd166"/>
+        <circle cx="122" cy="100" r="5" fill="#c9a7ff"/><circle cx="156" cy="100" r="5" fill="#ff3b5c"/>
+      </g>
+      <use href="#xm-tree" x="296" y="70" width="120" height="180"/>
+      <use href="#xm-pine" x="56" y="140" width="56" height="104"/>
+      <defs>
+        <pattern id="xm-cane" width="8" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="8" height="12" fill="#fff"/><rect width="8" height="5" fill="#ff3b5c"/>
+        </pattern>
+      </defs>
+    </svg>
+  </div>
+</div>
+
+<!-- ✦ string lights along the top ✦ -->
+<div class="xm-garland" aria-hidden="true"></div>
+
+<!-- ✦ sparkles that follow the cursor / burst on click ✦ -->
+<canvas class="xm-fx" aria-hidden="true"></canvas>
+
+<!-- ✦ envelope intro (revealed by JS; invisible without it) ✦ -->
+<div class="xm-intro" hidden>
+  <div class="xm-intro__glow"></div>
+  <div class="xm-env">
+    <div class="xm-env__back"></div>
+    <div class="xm-env__letter">
+      <span class="xm-env__letter-title">Merry Christmas</span>
+      <span class="xm-env__letter-lines"><i></i><i></i><i></i></span>
+    </div>
+    <div class="xm-env__front">
+      <span class="xm-env__to">To: {{ xm_to }} ♡</span>
+      <span class="xm-env__from">from {{ xm_from }}</span>
+      <span class="xm-env__postmark">NORTH POLE<br>{{ page.date | date: "%b %d %Y" | upcase }}</span>
+    </div>
+    <div class="xm-env__flap"></div>
+    <button class="xm-env__seal" type="button" aria-label="Open the letter">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28 C 6 20 2 15 2 10 A 7 7 0 0 1 16 7 A 7 7 0 0 1 30 10 C 30 15 26 20 16 28 Z"/></svg>
+    </button>
+  </div>
+  <p class="xm-intro__hint">tap the seal to open ✨</p>
+  <button class="xm-intro__skip" type="button">skip ›</button>
+</div>
+
+<!-- ✦ tiny music box ✦ -->
+<button class="xm-music" type="button" aria-pressed="false" aria-label="Play music box">
+  <span class="xm-music__icon" aria-hidden="true">🔔</span>
+  <span class="xm-music__label">music box</span>
+</button>
+
+<script src="{{ '/assets/js/christmas-letter.js' | relative_url }}" defer></script>
