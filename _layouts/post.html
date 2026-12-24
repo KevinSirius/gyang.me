@@ -9,7 +9,7 @@ layout: default
   <div class="xm-lock__card">
     <div class="xm-lock__padlock" aria-hidden="true">🔒</div>
     <h1 class="xm-lock__title" id="xm-lock-title">A letter for {{ page.xmas_to | default: "you" }} ♡</h1>
-    <p class="xm-lock__sub">sealed until Christmas midnight, Beijing time</p>
+    <p class="xm-lock__sub">{{ page.xmas_unlock_note | default: "sealed until Christmas" }}</p>
 
     <div class="xm-lock__clock" data-xm-clock role="timer" aria-live="off">
       <span><b data-u="d">--</b><i>days</i></span>
