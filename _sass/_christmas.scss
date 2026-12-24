@@ -950,7 +950,7 @@ body.xmas-letter {
 
   &__skip {
     position: absolute;
-    right: 1.25rem;
+    left: 1.25rem; // bottom-right belongs to the music button, which sits on top
     bottom: 1.25rem;
     padding: .3rem .9rem;
     border: 1px solid rgba(255, 255, 255, .4);
@@ -1412,6 +1412,12 @@ body.xmas-letter {
   .xm-paw { bottom: 9px; }
   body.xmas-letter > .container { padding-bottom: 70px; }
   .xm-music { padding: .5rem .65rem; }
+  // give the taped P.S. note more room for text on phones
+  body.xmas-letter .xmas-paper__body {
+    blockquote { margin: 2rem -.35rem 1.25rem; padding: 1.3rem .85rem .9rem; }
+    ul li { padding-left: 1.45em; }
+    ul li::before { left: 0; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
