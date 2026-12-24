@@ -3,7 +3,34 @@ layout: default
 ---
 
 {% if page.tags contains "christmas-letter" %}
-<article class="post xmas-paper">
+{% if page.xmas_unlock %}
+<!-- ✦ lock: opens only after the countdown ends AND the right date is picked ✦ -->
+<section class="xm-lock" data-xm-lock data-unlock="{{ page.xmas_unlock }}" data-key="{{ page.xmas_password }}" aria-labelledby="xm-lock-title">
+  <div class="xm-lock__card">
+    <div class="xm-lock__padlock" aria-hidden="true">🔒</div>
+    <h1 class="xm-lock__title" id="xm-lock-title">A letter for {{ page.xmas_to | default: "you" }} ♡</h1>
+    <p class="xm-lock__sub">sealed until Christmas midnight, Beijing time</p>
+
+    <div class="xm-lock__clock" data-xm-clock role="timer" aria-live="off">
+      <span><b data-u="d">--</b><i>days</i></span>
+      <span><b data-u="h">--</b><i>hours</i></span>
+      <span><b data-u="m">--</b><i>min</i></span>
+      <span><b data-u="s">--</b><i>sec</i></span>
+    </div>
+    <p class="xm-lock__ready" data-xm-ready hidden>🎄 It's Christmas in Beijing!</p>
+
+    <form class="xm-lock__form" data-xm-form autocomplete="off">
+      <label class="xm-lock__hint" for="xm-lock-date">Hint: {{ page.xmas_hint }}</label>
+      <div class="xm-lock__row">
+        <input id="xm-lock-date" class="xm-lock__date" type="date" min="2026-01-01" max="2026-12-31" required>
+        <button class="xm-lock__go" type="submit">Open ✨</button>
+      </div>
+      <p class="xm-lock__msg" data-xm-msg aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+{% endif %}
+<article class="post xmas-paper{% if page.xmas_unlock %} is-locked{% endif %}">
   <svg class="xmas-paper__holly" viewBox="0 0 120 90" aria-hidden="true">
     <path d="M58 46 C 40 20 18 30 6 18 C 12 34 4 40 10 50 C 20 46 26 54 24 64 C 38 58 46 64 58 46 Z" fill="#2f7d5b"/>
     <path d="M58 46 C 28 36 14 30 6 18" stroke="#1f5c42" stroke-width="2" fill="none"/>
@@ -52,11 +79,12 @@ layout: default
   {{ content }}
 </article>
 
-{% if site.related_posts != empty %}
+{% assign related = site.related_posts | where_exp: "post", "post.hidden != true" %}
+{% if related != empty %}
 <aside class="related">
   <h3>Related posts</h3>
   <ul class="related-posts">
-    {% for post in site.related_posts limit:3 %}
+    {% for post in related limit:3 %}
       <li>
         <a href="{{ site.baseurl }}{{ post.url }}">
           {{ post.title }}

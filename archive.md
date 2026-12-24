@@ -8,7 +8,8 @@ title: Archive
 <br />
 ## Browse all posts by month and year.
 
-{% assign postsByYearMonth = site.posts | group_by_exp: "post", "post.date | date: '%B %Y'" %}
+{% assign visible_posts = site.posts | where_exp: "post", "post.hidden != true" %}
+{% assign postsByYearMonth = visible_posts | group_by_exp: "post", "post.date | date: '%B %Y'" %}
 {% for yearMonth in postsByYearMonth %}
   <h2>{{ yearMonth.name }}</h2>
   <ul>
@@ -22,7 +23,7 @@ title: Archive
 
 ## Browse all posts by language.
 
-{% assign postsByLanguage = site.posts | group_by_exp: "post", "post.lang"%}
+{% assign postsByLanguage = visible_posts | group_by_exp: "post", "post.lang"%}
 {% for language in postsByLanguage %}
   <div data-lang="{{ language.name }}">
   <h2> {{ language.name }}</h2>

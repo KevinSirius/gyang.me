@@ -7,6 +7,13 @@ lang: Chinese
 tags: [christmas-letter]
 xmas_to: Youyou
 xmas_from: G
+# Not listed anywhere on the site: only people with the link can find it.
+hidden: true
+sitemap: false
+# The letter stays locked until this moment (Beijing time) AND the right date is picked.
+xmas_unlock: "2026-12-25T00:00:00+08:00"
+xmas_password: "2026-09-23"
+xmas_hint: "My Luckiest Day in 2026"
 ---
 
 圣诞节快乐🎄 徐徐优优！

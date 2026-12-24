@@ -526,7 +526,7 @@
   /* ------------------------------------------------------------------ *
    * Envelope intro
    * ------------------------------------------------------------------ */
-  (function intro() {
+  function intro() {
     var overlay = document.querySelector('.xm-intro');
     if (!overlay) return;
     var key = 'xm-opened:' + location.pathname;
@@ -570,111 +570,300 @@
       if (opened) return;
       if (e.key === 'Escape') open(true);
     });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Lock: the letter opens only once the countdown has ended AND the
+   * right date has been picked. The envelope intro waits until then.
+   * ------------------------------------------------------------------ */
+  (function lock() {
+    var gate = document.querySelector('[data-xm-lock]');
+    var paper = document.querySelector('.xmas-paper');
+    if (!gate || !paper) { intro(); return; }
+
+    var unlockAt = Date.parse(gate.getAttribute('data-unlock'));
+    var answer = gate.getAttribute('data-key');
+    var storeKey = 'xm-unlocked:' + location.pathname;
+    var form = gate.querySelector('[data-xm-form]');
+    var input = gate.querySelector('.xm-lock__date');
+    var msg = gate.querySelector('[data-xm-msg]');
+    var clock = gate.querySelector('[data-xm-clock]');
+    var ready = gate.querySelector('[data-xm-ready]');
+    var units = {};
+    ['d', 'h', 'm', 's'].forEach(function (u) { units[u] = clock.querySelector('[data-u="' + u + '"]'); });
+
+    function timeUp() { return isNaN(unlockAt) || Date.now() >= unlockAt; }
+
+    function reveal(animate) {
+      try { localStorage.setItem(storeKey, '1'); } catch (e) {}
+      function show() {
+        gate.hidden = true;
+        paper.classList.remove('is-locked');
+        window.scrollTo(0, 0);
+        intro();
+      }
+      if (!animate) { show(); return; }
+      var r = form.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top, 50, 1.2);
+      gate.classList.add('is-leaving');
+      setTimeout(show, 700);
+    }
+
+    var remembered = false;
+    try { remembered = localStorage.getItem(storeKey) === '1'; } catch (e) {}
+    if (remembered && timeUp()) { reveal(false); return; }
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    var tick;
+    function update() {
+      var left = Math.max(0, unlockAt - Date.now());
+      var sec = Math.floor(left / 1000);
+      units.d.textContent = Math.floor(sec / 86400);
+      units.h.textContent = pad(Math.floor(sec / 3600) % 24);
+      units.m.textContent = pad(Math.floor(sec / 60) % 60);
+      units.s.textContent = pad(sec % 60);
+      if (left <= 0) {
+        clearInterval(tick);
+        clock.hidden = true;
+        ready.hidden = false;
+      }
+    }
+    if (isNaN(unlockAt)) { clock.hidden = true; ready.hidden = false; }
+    else { update(); tick = setInterval(update, 1000); }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      form.classList.remove('is-wrong');
+      if (input.value !== answer) {
+        void form.offsetWidth; // restart the shake
+        form.classList.add('is-wrong');
+        msg.textContent = input.value ? 'Not that day… try again ♡' : 'Pick a day first ♡';
+        return;
+      }
+      if (!timeUp()) {
+        msg.textContent = "That's the one ♡ but the letter isn't ready yet. Come back when the countdown ends!";
+        return;
+      }
+      msg.textContent = '';
+      reveal(true);
+    });
   })();
 
   /* ------------------------------------------------------------------ *
-   * Music box: "Jingle Bells" (public domain, 1857), synthesized live
+   * Music box: an upbeat "Jingle Bells" (public domain, 1857),
+   * synthesized live: swung bells over a boogie bass, piano stabs,
+   * a backbeat and sleigh bells.
+   *
+   * It is switched on when the page opens. Browsers keep sound muted
+   * until the visitor first taps, clicks or presses a key, so it starts
+   * at that first touch (any touch, even on the lock screen); the button
+   * mutes and unmutes it at any time.
    * ------------------------------------------------------------------ */
   (function musicBox() {
     var btn = document.querySelector('.xm-music');
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!btn) return;
     if (!AC) { btn.hidden = true; return; }
+    var icon = btn.querySelector('.xm-music__icon');
+    var label = btn.querySelector('.xm-music__label');
 
-    var N = {
-      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
-      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0
-    };
-    var A = [['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['E5', 1], ['E5', 2],
-             ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4]];
-    var B1 = [['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
-              ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2]];
-    var B2 = [['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
-              ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 4]];
-    var SONG = A.concat(B1, A, B2);
-    // bass: one root per bar (4 beats)
-    var BASS = ['C4', 'C4', 'C4', 'C4', 'F4', 'C4', 'D4', 'G4', 'C4', 'C4', 'C4', 'C4', 'F4', 'C4', 'G4', 'C4'];
-    var BEAT = 0.3;
+    // MIDI note numbers: C4 = 60
+    var M = { G4: 67, A4: 69, B4: 71, C5: 72, D5: 74, E5: 76, F5: 77, G5: 79, A5: 81 };
+    function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-    var ac, master, noise, timer, playing = false;
+    // [note, beats]; 4 beats a bar
+    var VERSE = [
+      ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['G4', 3], ['G4', .5], ['G4', .5],
+      ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['A4', 4],
+      ['A4', 1], ['F5', 1], ['E5', 1], ['D5', 1], ['B4', 4],
+      ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['E5', 4],
+      ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['G4', 4],
+      ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['A4', 3], ['A4', 1],
+      ['A4', 1], ['F5', 1], ['E5', 1], ['D5', 1], ['G5', 1], ['G5', 1], ['G5', 1], ['G5', 1],
+      ['A5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 4]
+    ];
+    var CA = [['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['E5', 1], ['E5', 2],
+              ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', .5], ['E5', 4]];
+    var CB1 = [['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', .5], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', .5], ['E5', .5],
+               ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2]];
+    var CB2 = [['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', .5], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', .5], ['E5', .5],
+               ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 4]];
+    var SONG = VERSE.concat(CA, CB1, CA, CB2);
+    // one chord per bar: verse (16 bars) then chorus (16 bars)
+    var CHORDS = ['C', 'C', 'C', 'F', 'F', 'G', 'G', 'C', 'C', 'C', 'C', 'F', 'F', 'G', 'G', 'C',
+                  'C', 'C', 'C', 'C', 'F', 'C', 'D', 'G', 'C', 'C', 'C', 'C', 'F', 'C', 'G', 'C'];
+    var ROOT = { C: 36, D: 38, F: 41, G: 43 };              // bass octave
+    var TRIAD = { C: [0, 4, 7], D: [0, 4, 7], F: [0, 4, 7], G: [0, 4, 10] };
+    var BOOGIE = [0, 4, 7, 9, 10, 9, 7, 4];                 // eighth notes over one bar
+    var BEAT = 0.25;                                        // 240 bpm, two-beat feel
+    var SWING = 0.64;                                       // where the off-beat eighth lands
+
+    // Swing: push every off-beat eighth late.
+    function at(start, beats) {
+      var whole = Math.floor(beats + 1e-6);
+      var f = beats - whole;
+      var sw = f < 0.5 ? f * (SWING / 0.5) : SWING + (f - 0.5) * ((1 - SWING) / 0.5);
+      return start + (whole + sw) * BEAT;
+    }
+
+    var ac, master, noise, timer;
+    var on = true;          // the visitor's choice; music starts switched on
+    var running = false;    // whether a loop is scheduled right now
+
+    function env(g, time, peak, attack, decay) {
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.exponentialRampToValueAtTime(peak, time + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+    }
 
     function bell(time, freq, gain) {
-      var parts = [[1, 1, 1.6], [2.01, 0.35, 0.7], [3.02, 0.12, 0.35], [4.2, 0.06, 0.2]];
+      var parts = [[1, 1, 1.1], [2.01, 0.35, 0.55], [3.02, 0.12, 0.3], [4.2, 0.06, 0.18]];
       for (var i = 0; i < parts.length; i++) {
-        var o = ac.createOscillator();
-        var g = ac.createGain();
+        var o = ac.createOscillator(), g = ac.createGain();
         o.type = 'sine';
         o.frequency.value = freq * parts[i][0];
-        g.gain.setValueAtTime(0.0001, time);
-        g.gain.exponentialRampToValueAtTime(gain * parts[i][1], time + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, time + parts[i][2]);
+        env(g, time, gain * parts[i][1], 0.006, parts[i][2]);
         o.connect(g).connect(master);
-        o.start(time);
-        o.stop(time + parts[i][2] + 0.05);
+        o.start(time); o.stop(time + parts[i][2] + 0.05);
       }
     }
 
-    function jingle(time) {
-      var src = ac.createBufferSource();
-      src.buffer = noise;
-      var hp = ac.createBiquadFilter();
-      hp.type = 'highpass';
-      hp.frequency.value = 6500;
-      var g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, time);
-      g.gain.exponentialRampToValueAtTime(0.05, time + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
-      src.connect(hp).connect(g).connect(master);
-      src.start(time);
-      src.stop(time + 0.15);
+    function bass(time, freq, len) {
+      var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = 'sawtooth';
+      o.frequency.value = freq;
+      f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 4;
+      env(g, time, 0.2, 0.01, len);
+      o.connect(f).connect(g).connect(master);
+      o.start(time); o.stop(time + len + 0.05);
     }
+
+    function stab(time, root, chord) {
+      for (var i = 0; i < chord.length; i++) {
+        var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+        o.type = 'square';
+        o.frequency.value = hz(root + 24 + chord[i]);
+        f.type = 'lowpass'; f.frequency.value = 1800;
+        env(g, time, 0.035, 0.005, 0.16);
+        o.connect(f).connect(g).connect(master);
+        o.start(time); o.stop(time + 0.2);
+      }
+    }
+
+    function kick(time) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.setValueAtTime(140, time);
+      o.frequency.exponentialRampToValueAtTime(45, time + 0.12);
+      env(g, time, 0.5, 0.003, 0.2);
+      o.connect(g).connect(master);
+      o.start(time); o.stop(time + 0.25);
+    }
+
+    function hit(time, type, freq, peak, len) {
+      var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = noise;
+      f.type = type; f.frequency.value = freq;
+      env(g, time, peak, 0.003, len);
+      src.connect(f).connect(g).connect(master);
+      src.start(time); src.stop(time + len + 0.05);
+    }
+    function snare(time) { hit(time, 'bandpass', 1900, 0.16, 0.14); }
+    function sleigh(time, accent) { hit(time, 'highpass', 7000, accent ? 0.07 : 0.04, 0.09); }
 
     function scheduleLoop(start) {
-      var t = start;
+      // melody
+      var b = 0;
       for (var i = 0; i < SONG.length; i++) {
-        bell(t, N[SONG[i][0]], 0.22);
-        t += SONG[i][1] * BEAT;
+        bell(at(start, b), hz(M[SONG[i][0]]), 0.2);
+        b += SONG[i][1];
       }
-      var total = t - start;
-      var beats = Math.round(total / BEAT);
-      for (var b = 0; b < beats; b++) {
-        if (b % 4 === 0) bell(start + b * BEAT, N[BASS[(b / 4) % BASS.length]] / 2, 0.12);
-        if (b % 2 === 1) jingle(start + b * BEAT);
+      // band
+      for (var bar = 0; bar < CHORDS.length; bar++) {
+        var c = CHORDS[bar], root = ROOT[c], b0 = bar * 4;
+        for (var e = 0; e < 8; e++) {
+          var t = at(start, b0 + e / 2);
+          bass(t, hz(root + BOOGIE[e]), 0.22);
+          sleigh(t, e % 2 === 0);
+        }
+        kick(at(start, b0)); kick(at(start, b0 + 2));
+        snare(at(start, b0 + 1)); snare(at(start, b0 + 3));
+        stab(at(start, b0 + 1.5), root, TRIAD[c]);
+        stab(at(start, b0 + 3.5), root, TRIAD[c]);
       }
-      var next = start + total + BEAT * 2;
-      timer = setTimeout(function () { scheduleLoop(next); }, (next - ac.currentTime - 0.5) * 1000);
+      var next = start + CHORDS.length * 4 * BEAT;
+      timer = setTimeout(function () { scheduleLoop(next); }, Math.max(0, (next - ac.currentTime - 0.6) * 1000));
     }
 
-    function play() {
-      if (!ac) {
-        ac = new AC();
-        noise = ac.createBuffer(1, ac.sampleRate * 0.2, ac.sampleRate);
-        var data = noise.getChannelData(0);
-        for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      }
-      if (ac.state === 'suspended') ac.resume();
+    function ensureContext() {
+      if (ac) return;
+      ac = new AC();
+      noise = ac.createBuffer(1, ac.sampleRate * 0.3, ac.sampleRate);
+      var data = noise.getChannelData(0);
+      for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      ac.onstatechange = sync;
+    }
+
+    function startLoop() {
+      if (running) return;
       master = ac.createGain();
-      master.gain.value = 0.5;
+      master.gain.value = 0.45;
       master.connect(ac.destination);
       scheduleLoop(ac.currentTime + 0.1);
-      playing = true;
+      running = true;
     }
 
-    function stop() {
+    function stopLoop() {
+      if (!running) return;
       clearTimeout(timer);
       var m = master;
-      m.gain.setTargetAtTime(0.0001, ac.currentTime, 0.08);
-      setTimeout(function () { m.disconnect(); }, 600);
-      playing = false;
+      m.gain.setTargetAtTime(0.0001, ac.currentTime, 0.06);
+      setTimeout(function () { m.disconnect(); }, 500);
+      running = false;
     }
 
+    // Make the sound match the visitor's choice, as far as the browser allows.
+    function sync() {
+      if (on && ac && ac.state === 'running') startLoop();
+      else if (ac && running && (!on || ac.state !== 'running')) stopLoop();
+      var audible = on && running;
+      body.classList.toggle('xm-music-on', audible);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? 'Mute music' : 'Play music');
+      if (icon) icon.textContent = on ? '🔔' : '🔕';
+      if (label) label.textContent = on ? (audible ? 'mute' : 'tap for music') : 'music off';
+    }
+
+    function wake() {
+      if (!on) return;
+      ensureContext();
+      if (ac.state === 'suspended') ac.resume().then(sync, sync);
+      sync();
+    }
+
+    // Try right away (works when the browser allows autoplay), then again on
+    // the first touch, click or key press anywhere on the page.
+    wake();
+    function firstTouch(e) {
+      if (e.target && e.target.closest && e.target.closest('.xm-music')) return; // the button handles itself
+      wake();
+      if (ac && ac.state === 'running') {
+        ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { document.removeEventListener(t, firstTouch, true); });
+      }
+    }
+    ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { document.addEventListener(t, firstTouch, true); });
+
     btn.addEventListener('click', function () {
-      if (playing) stop(); else play();
-      body.classList.toggle('xm-music-on', playing);
-      btn.setAttribute('aria-pressed', String(playing));
-      btn.setAttribute('aria-label', playing ? 'Pause music box' : 'Play music box');
+      ensureContext();
+      var silent = !running || ac.state !== 'running';
+      // If it's switched on but the browser hasn't let it play yet, this
+      // click is what starts it; otherwise the button toggles mute.
+      on = (on && silent) ? true : !on;
+      if (on && ac.state === 'suspended') ac.resume().then(sync, sync);
+      sync();
       var r = btn.getBoundingClientRect();
-      if (playing) burst(r.left + r.width / 2, r.top, 14, 0.6);
+      if (on) burst(r.left + r.width / 2, r.top, 14, 0.6);
     });
+
+    sync();
   })();
 })();

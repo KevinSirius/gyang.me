@@ -6,7 +6,8 @@ title: Coding Stuff
 # All Posts about Tech
 
 
-{% assign postsByCategory = site.posts | group_by_exp: "post", "post.theme" %}
+{% assign visible_posts = site.posts | where_exp: "post", "post.hidden != true" %}
+{% assign postsByCategory = visible_posts | group_by_exp: "post", "post.theme" %}
 {% for theme in postsByCategory %}
   {% if theme.name == "tech" %}
   <ul>

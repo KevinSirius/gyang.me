@@ -3,8 +3,9 @@ layout: default
 title: Home
 ---
 
+{% assign visible_posts = site.posts | where_exp: "post", "post.hidden != true" %}
 <div class="posts">
-  {% for post in site.posts limit: 30 %}
+  {% for post in visible_posts limit: 30 %}
   <article class="post" data-lang="{{ post.lang }}">
     <h1 class="post-title">
       <a href="{{ post.url | relative_url }}">
