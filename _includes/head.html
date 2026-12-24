@@ -15,5 +15,12 @@
   <link rel="shortcut icon" href="{{ '/assets/favicon.ico' | relative_url }}">
   <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ 'atom.xml' | relative_url }}">
 
+  {% if page.tags contains "christmas-letter" %}
+  <meta name="theme-color" content="#4d1745">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Mountains+of+Christmas:wght@700&family=Patrick+Hand&family=ZCOOL+KuaiLe&display=swap">
+  {% endif %}
+
   {% seo title=false %}
 </head>
