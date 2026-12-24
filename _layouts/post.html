@@ -34,9 +34,9 @@ layout: default
   <div class="xmas-paper__inner">
     <h1 class="post-title">{{ page.title }}</h1>
     <time datetime="{{ page.date | date_to_xmlschema }}" class="post-date">{{ page.date | date: "%B %-d, %Y" }}</time>
-    <div class="xmas-paper__countdown" data-xmas-countdown data-lang="{{ page.lang }}" aria-hidden="true"></div>
+    <div class="xmas-paper__countdown" data-xmas-countdown data-xmas-lang="{{ page.lang }}" aria-hidden="true"></div>
 
-    <div class="xmas-paper__body">
+    <div class="xmas-paper__body"{% if page.lang == "Chinese" %} lang="zh-CN"{% endif %}>
       {{ content }}
     </div>
 

@@ -509,7 +509,7 @@
   (function countdown() {
     var el = document.querySelector('[data-xmas-countdown]');
     if (!el) return;
-    var zh = /chinese|zh/i.test(el.getAttribute('data-lang') || '');
+    var zh = /chinese|zh/i.test(el.getAttribute('data-xmas-lang') || '');
     var now = new Date();
     var m = now.getMonth(), d = now.getDate();
     var today = new Date(now.getFullYear(), m, d);

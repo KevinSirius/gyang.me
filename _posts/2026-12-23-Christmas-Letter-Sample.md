@@ -3,30 +3,48 @@ layout: post
 title:  Merry Christmas, Youyou
 date:   2026-12-23 09:00:00 -0800
 theme: life
-lang: English
+lang: Chinese
 tags: [christmas-letter]
 xmas_to: Youyou
 xmas_from: G
 ---
 
-Dear Youyou,
+圣诞节快乐🎄 徐徐优优！
 
-This is a placeholder letter so you can see how the page looks. Swap in your real letter whenever you're ready. Any post with `tags: [christmas-letter]` in its front matter gets this background: falling snow and tiny hearts, string lights along the top, a snowman who waves, and a gingerbread cottage with a smoking chimney.
+已经有一周半没有见到你了，我很想你。你给我准备的信我每天都有读。不知道你有没有发现，其实我一开始想给你准备很多信让你带回去的。我连我最爱的Andy Warhol卡片都拿到你家里了。但是就在那一天，你和我说你要给我写信。我想，那我还是不做拙劣的模仿者了。
 
-The first paragraph is written in big script, like a greeting. After that the text is in a softer handwriting that stays easy to read. You can still use everything Markdown gives you: **bold words** for things that matter, *highlighted bits* for things that sparkle, and [links](/) with wavy underlines.
+我们好像在文字上都会显得文绉绉，不像我们平时相处的样子。这其实在我看来很浪漫，因为写文字的时候的大脑比平时即时反应的大脑更理性。我们在用两个不同的人格喜欢对方，喜欢对方的两个人格。
 
-## A few little things from this year
+2026年的纽约圣诞很奇怪。现在窗外刮着呼啸的风，thermostat告诉我室内的温度快要到达25摄氏度。圣诞老人进我家可能要先摘掉他的绒帽。我们一直以为Mochi会需要羽绒服来度过这个圣诞，但是她穿着手术服都热得喘气。可能是纽约不想让你过一个冷冬。
 
-- Learning that endings can also be beginnings
-- Long walks, warm drinks, and friends who stayed up late to talk
-- Writing again, here, after four quiet years
-- Rediscovering why I fell in love with making things
+不知不觉我们已经在一起三个月了。和你在一起的时间像冬天的洗澡水带来舒适，然后在不经意的时候飞速流走。每天我都在享受这氤氲，祈祷着一切都能一直如此美好。你是个特别美好的人，我有这么和你说过吗？你可爱，善良，直爽，慷慨。你冲我眨巴眼睛，我就想笑。你是我曾经想象不到的美好恋人，我也从没有想过自己有一天能够遇到这样的人。我必须谢谢你在社交软件上一开始和我说话，也谢谢自己在那个周日打开了话匣子。你是我在决定了不再交往其他人之后认识的人。我当时一度认为，我无法再对任何异性产生暧昧的好感，直到我认识了你。我觉得我这辈子再也不用打开那些软件了。
+
+看到你的信里担心“完美的你会有一天消散”，我会担心我一直没能达到真的完美。我了解自己。我尽量把事情做好，但是我总有疏漏。我想要成为一个高尚的人，但是我的自私经常会打败我。我从小在城乡结合部长大，在资源不太充足的地方度过了我的童年。但是在你面前，我有更多动力去成为一个更好的人。我喜欢你依赖我。我必须是那个可以值得你信赖的人。你已经是我成为更好的自己的动力。我会继续努力，为了能够和你一起生活到时间的尽头。
+
+时间的尽头 - 我总觉得这个描述很浪漫。最近看了很多关于有没有平行宇宙的书和视频，它们总描述时间是一条永远前进的列车，一根永远前探的线。这根线对于这个宇宙会是永远延续的吗？我只知道这根线对于普通人来说会在生命终点停滞。在我的时间的尽头，那里有什么呢？我只希望那里我能看见你。希望我的每个平行宇宙里都能找到那个平行宇宙里的优优。
+
+跑题了。我小时候很在乎圣诞，因为我幼儿园的时候就开始庆祝圣诞。在十二月，天气很冷很冷的时候，学校会亮起圣诞树，开满暖气，在每个孩子枕头底下放进一根袜子包住的棒棒糖。那是根软糖，圣诞树形状的，本身除了甜味没有什么其他的味道。像棉花糖。我们的外教会打扮成圣诞老爷爷，在我们吃早餐的时候和我们问好。我那时候吸溜着榨菜白粥，傻乐。小学的时候一次圣诞醒来，枕头底下是一个遥控飞机。我妈妈说是圣诞老人给我的。我带去了学校，和同学争论圣诞老人是不是真的。我说一定是真的，我有礼物。对方怕我滴溜的鼻涕飞到他身上，没再敢和我争辩。
+
+今年圣诞，我已经有了命运给我最好的礼物。提前了三个月的礼物。
+
+爱你<br>G
+{: .signature}
 
 ---
 
-I hope your winter is gentle and your holidays are full of the people (and snacks) you love. Thank you for being part of my year. It means more than a letter can say.
+> **PS.** 回答一下你信里的话：
+>
+> - 请一直需要我吧！ - 也请你一直需要我。我需要你。
+> - 异性给你发暧昧消息会生气吗？ - ？
+> - 和异性吐槽生活琐事 - 不要吐槽我
+> - 羡慕别人对象 - 我觉得你也不会羡慕别人。我挺好的。
+> - 晚回消息陪别人 - 看轻重缓急吧
+> - 夸赞异性才华会难过吗 - 如果这个才华我也有，那会的吧
+> - 对比会委屈吗 - 会
+> - 游戏ID和别人近似 - 不会
+> - 和异性开玩笑 - 注意尺度吧；其实尺度不好正常的异性朋友也会不开心的吧
+> - 圣诞清单有吗？ - 有。就一个 - 我要你的圣诞清单。
+> - 圣诞愿望呢？ - 请和我恋爱，结婚，养育，白头，体会这个世界能带给我们的所有东西。无论酸甜苦辣，我都要和你尝遍。
 
-> **P.S.** Try clicking anywhere on the page, moving your mouse around, and tapping the little 🔔 in the corner.
-
-With love, and a very merry Christmas,<br>G ♡
+圣诞快乐 徐徐优优<br>我很想你
 {: .signature}

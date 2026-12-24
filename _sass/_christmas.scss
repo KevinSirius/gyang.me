@@ -13,8 +13,10 @@ $xm-mint:   #7ee0b5;
 $xm-pine:   #2f7d5b;
 $xm-red:    #ff3b5c;
 
-$xm-hand:   "Patrick Hand", "ZCOOL KuaiLe", var(--body-font);
-$xm-script: "Caveat", "ZCOOL KuaiLe", cursive;
+// Chinese falls through to LXGW WenKai (a gentle, readable kai-style hand);
+// ZCOOL KuaiLe stays as the playful fallback and for the title.
+$xm-hand:   "Patrick Hand", "LXGW WenKai GB Screen", "ZCOOL KuaiLe", var(--body-font);
+$xm-script: "Caveat", "LXGW WenKai GB Screen", "ZCOOL KuaiLe", cursive;
 $xm-title:  "Mountains of Christmas", "ZCOOL KuaiLe", cursive;
 
 body.xmas-letter {
@@ -540,6 +542,16 @@ body.xmas-letter {
     line-height: 1.65;
 
     p { margin-bottom: 1.1rem; }
+
+    // Chinese letters: a touch more air between lines, and keep the
+    // script-sized bits (greeting, signature) from looking oversized.
+    &:lang(zh) {
+      line-height: 1.9;
+      letter-spacing: .02em;
+
+      > p:first-child { font-size: 1.7rem; line-height: 1.4; }
+      .signature { font-size: 2rem; line-height: 1.45; }
+    }
 
     > p:first-child {
       font-family: $xm-script;
