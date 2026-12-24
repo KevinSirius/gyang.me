@@ -7,6 +7,7 @@
   <body{% if xmas %} class="xmas-letter"{% endif %}>
     {% if xmas %}{% include christmas-letter.html %}{% endif %}
     <div class="container content">
+      {% unless xmas %}
       <header class="masthead">
         <h3 class="masthead-title">
           <a href="{{ site.baseurl }}/" title="Home">{{ site.title }}</a>
@@ -23,6 +24,7 @@
           <a href="#" data-lang="zh" aria-label="中文">中文</a>
         </div>
       </header>
+      {% endunless %}
 
       <main>
         {{ content }}

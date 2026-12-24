@@ -353,38 +353,10 @@ body.xmas-letter {
 }
 
 // ---------------------------------------------------------------------------
-// Masthead / footer on the night sky
+// Footer on the night sky (the header and related posts are not rendered)
 // ---------------------------------------------------------------------------
 
 .xmas-letter {
-  .masthead {
-    margin-top: 0;
-    padding: .75rem 1.25rem;
-    border-radius: 999px;
-    color: #fff;
-    background: rgba(255, 255, 255, .1);
-    border: 1px solid rgba(255, 255, 255, .22);
-    backdrop-filter: blur(10px) saturate(140%);
-    -webkit-backdrop-filter: blur(10px) saturate(140%);
-    box-shadow: 0 8px 30px rgba(40, 0, 30, .25);
-
-    a { color: #fff; }
-    a:hover { color: $xm-blush; }
-  }
-
-  .masthead-title > a {
-    font-family: $xm-title;
-    font-weight: 700;
-    text-shadow: 0 0 12px rgba(255, 150, 200, .8);
-  }
-
-  .nav small { opacity: .85; }
-
-  .lang-switch {
-    color: #fff;
-    padding-top: .25rem;
-  }
-
   .footer {
     position: relative;
     text-align: center;
@@ -398,24 +370,6 @@ body.xmas-letter {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
     }
-  }
-
-  .related {
-    padding: 1.25rem 1.5rem;
-    border: 1px solid rgba(255, 255, 255, .5);
-    border-radius: 18px;
-    background: rgba(255, 240, 246, .82);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 10px 30px rgba(60, 0, 40, .25);
-
-    h3 {
-      font-family: $xm-script;
-      font-size: 1.8rem;
-      color: $xm-rose;
-    }
-    a { color: $xm-berry; }
-    small { color: #a8517a; }
   }
 }
 
@@ -762,6 +716,169 @@ body.xmas-letter {
 }
 
 // ---------------------------------------------------------------------------
+// The dachshund
+// ---------------------------------------------------------------------------
+
+// Own fixed layer: behind the letter on wide screens, in front of it on phones
+// (where the letter covers nearly the whole width).
+.xm-dogyard {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(130px, 26vh, 280px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.xm-dog {
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  z-index: 2;
+  width: clamp(130px, 13vw, 190px);
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+
+  &__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    transition: transform .25s ease;
+  }
+
+  &.is-left &__svg { transform: scaleX(-1); }
+
+  &__shadow { fill: rgba(150, 50, 100, .16); }
+
+  .xm-dog-white { fill: #fff; stroke: #dfb0c4; stroke-width: 2; }
+  .xm-dog-far   { fill: #f1e2e9; stroke: #dfb0c4; stroke-width: 2; }
+
+  &__bubble {
+    position: absolute;
+    bottom: 88%;
+    left: 80%;
+    padding: .2rem .7rem;
+    border-radius: 999px;
+    font-family: $xm-hand;
+    font-size: 1rem;
+    white-space: nowrap;
+    color: $xm-rose;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(120, 0, 60, .25);
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(.6);
+    transition: opacity .2s ease, transform .3s cubic-bezier(.3, 1.6, .5, 1);
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      margin-left: -6px;
+      border: 6px solid transparent;
+      border-top-color: #fff;
+    }
+  }
+
+  &.is-left &__bubble { left: 20%; }
+
+  &.is-barking &__bubble {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  // moving parts
+  .xm-leg,
+  .xm-dog-ear,
+  .xm-dog-tail,
+  .xm-dog-head,
+  .xm-dog-hat,
+  .xm-dog-bell {
+    transform-box: fill-box;
+  }
+  .xm-leg      { transform-origin: 50% 0%; }
+  .xm-dog-ear  { transform-origin: 60% 5%; }
+  .xm-dog-tail { transform-origin: 100% 100%; animation: xm-tail .5s ease-in-out infinite alternate; }
+  .xm-dog-head { transform-origin: 20% 80%; }
+  .xm-dog-hat  { transform-origin: 90% 90%; animation: xm-hat 2.4s ease-in-out infinite; }
+  .xm-dog-bell { transform-origin: 50% 0%; }
+  .xm-dog-eye  { transform-box: fill-box; transform-origin: center; animation: xm-blink 4.5s infinite; }
+
+  &.is-walking {
+    .xm-leg--a { animation: xm-leg .36s ease-in-out infinite alternate; }
+    .xm-leg--b { animation: xm-leg .36s ease-in-out infinite alternate-reverse; }
+    .xm-dog-bob { animation: xm-dog-bob .18s ease-in-out infinite alternate; }
+    .xm-dog-ear { animation: xm-ear .36s ease-in-out infinite alternate; }
+    .xm-dog-bell { animation: xm-bell .36s ease-in-out infinite alternate; }
+  }
+
+  &.is-idle {
+    .xm-dog-tail { animation-duration: .2s; }
+    .xm-dog-head { animation: xm-head-tilt 4s ease-in-out infinite; }
+  }
+
+  &.is-sniff {
+    .xm-dog-head { animation: xm-sniff .5s ease-in-out infinite alternate; }
+    .xm-dog-tail { animation-duration: .3s; }
+  }
+
+  &__hop { transform-origin: 50% 100%; }
+  &.is-hop &__hop { animation: xm-dog-hop .55s cubic-bezier(.3, .7, .4, 1); }
+}
+
+.xm-music-on .xm-dog.is-idle .xm-dog-bob,
+.xm-music-on .xm-dog.is-sniff .xm-dog-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: xm-dog-dance .6s ease-in-out infinite;
+}
+
+@keyframes xm-leg       { from { transform: rotate(26deg); } to { transform: rotate(-26deg); } }
+@keyframes xm-dog-bob   { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+@keyframes xm-ear       { from { transform: rotate(-4deg); } to { transform: rotate(16deg); } }
+@keyframes xm-bell      { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@keyframes xm-tail      { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
+@keyframes xm-hat       { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+@keyframes xm-sniff     { from { transform: rotate(14deg); } to { transform: rotate(20deg) translateY(2px); } }
+@keyframes xm-head-tilt {
+  0%, 55%, 100% { transform: rotate(0); }
+  65%, 85%      { transform: rotate(-12deg); }
+}
+@keyframes xm-dog-hop {
+  0%   { transform: translateY(0) scaleY(1); }
+  20%  { transform: translateY(0) scaleY(.85); }
+  55%  { transform: translateY(-34px) scaleY(1.05); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+@keyframes xm-dog-dance {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25%      { transform: translateY(-5px) rotate(-3deg); }
+  75%      { transform: translateY(-5px) rotate(3deg); }
+}
+
+.xm-paw {
+  position: absolute;
+  bottom: calc(2% + 2px);
+  width: 7px;
+  height: 5px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: rgba(200, 120, 160, .35);
+  animation: xm-paw 6s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes xm-paw {
+  0%   { opacity: 1; }
+  100% { opacity: 0; transform: scale(.6); }
+}
+
+// ---------------------------------------------------------------------------
 // Front-most sparkle layer
 // ---------------------------------------------------------------------------
 
@@ -1081,9 +1198,6 @@ body.xmas-letter {
 // ---------------------------------------------------------------------------
 
 @media (max-width: 40em) {
-  .xmas-letter .masthead {
-    border-radius: 22px;
-  }
   .xmas-paper__stamp {
     width: 64px;
     top: 18px;
@@ -1092,6 +1206,25 @@ body.xmas-letter {
   .xmas-paper .post-title { margin-right: 4rem; }
   .xmas-paper__holly { width: 80px; left: -14px; top: -20px; }
   .xm-music__label { display: none; }
+  .xm-dogyard { z-index: 5; }
+  // a little snowbank for him to trot along at the bottom of the screen
+  .xm-dogyard::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 30px;
+    background:
+      radial-gradient(30px 14px at 50% 100%, #fff6fa 97%, transparent) 0 0 / 52px 18px repeat-x,
+      radial-gradient(22px 10px at 50% 100%, #fff 97%, transparent) 26px 4px / 52px 18px repeat-x,
+      linear-gradient(#fff6fa, #fff6fa) bottom / 100% 14px no-repeat;
+    filter: drop-shadow(0 -3px 6px rgba(120, 0, 60, .18));
+  }
+  .xm-dog { width: 100px; bottom: 8px; }
+  .xm-dog__bubble { font-size: .85rem; }
+  .xm-paw { bottom: 9px; }
+  body.xmas-letter > .container { padding-bottom: 70px; }
   .xm-music { padding: .5rem .65rem; }
 }
 
